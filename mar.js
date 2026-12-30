@@ -1,6 +1,6 @@
 // Mar aberto do ato 3: mundo grande, barco a vela com vento e cana do leme, ilhas distantes com várias descidas. Nada aqui é salvo.
 const ligarMar=jogo=>{
- const W=9000,H=6400,SP={};for(const n of['barcos','barcos-recolhida','piratas','barril','vila','grande','farol','recife','icones','ui-rosa','ui-placa','ui-lanterna']){SP[n]=new Image();SP[n].src=`arte/mar-${n}.webp?v=30`}
+ const W=9000,H=6400,SP={};for(const n of['barcos','barcos-recolhida','piratas','barril','vila','grande','farol','recife','icones','ui-rosa','ui-placa','ui-lanterna']){SP[n]=new Image();SP[n].src=`arte/mar-${n}.webp?v=30`;SP[n].decode().catch(()=>{})}
  const VISTA=[[0,1],[1,1],[2,1],[1,-1],[0,-1],[3,-1],[4,1],[3,1]];
  // rx, ry: onde o casco não passa. p: pontos de descida (deslocados do centro)
  const ILHAS=[
@@ -62,7 +62,7 @@ const ligarMar=jogo=>{
   x.font='900 18px Painel,sans-serif';x.textAlign='center';x.lineWidth=6;const n=LUGAR[p.t]+(limpa?' · limpo':'');x.strokeText(n,p.x,p.y-90);x.fillStyle=limpa?'#c9f5d5':'#f6e7bf';x.fillText(n,p.x,p.y-90)};
  const tabua=(X,Y,w,h,b=8)=>{const im=SP['ui-placa'],s=62;if(!im.width)return;const U=[0,s,im.width-s,im.width],V=[0,s,im.height-s,im.height],P=[X-b/2,X+b/2,X+w-b/2,X+w+b/2],Q=[Y-b/2,Y+b/2,Y+h-b/2,Y+h+b/2];
   for(let i=0;i<3;i++)for(let j=0;j<3;j++)x.drawImage(im,U[i],V[j],U[i+1]-U[i],V[j+1]-V[j],P[i],Q[j],P[i+1]-P[i],Q[j+1]-Q[j])};
- const pinta=()=>{const d=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight;if(cv.width!==(w*d|0)||cv.height!==(h*d|0)){cv.width=w*d|0;cv.height=h*d|0}
+ const pinta=()=>{const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio||1,Math.sqrt(14e5/(w*h)));if(cv.width!==(w*d|0)||cv.height!==(h*d|0)){cv.width=w*d|0;cv.height=h*d|0}
   const z=Math.max(w/1150,h/640),vw=w/z,vh=h/z,b=st.b,cx=Math.max(0,Math.min(W-vw,b.x-vw/2+Math.cos(b.a)*b.v*.7)),cy=Math.max(0,Math.min(H-vh,b.y-vh/2+Math.sin(b.a)*b.v*.5));st.cx??=cx;st.cy??=cy;st.cx+=(cx-st.cx)*.08;st.cy+=(cy-st.cy)*.08;const X=st.cx,Y=st.cy,ve=(a,c,r)=>a+r>X&&a-r<X+vw&&c+r>Y&&c-r<Y+vh;
   x.setTransform(d*z,0,0,d*z,-X*d*z,-Y*d*z);AGUA||=x.createPattern(agua(),'repeat');AGUA.setTransform(new DOMMatrix([1,0,0,1,(st.t*9)%512,(st.t*4)%512]));x.fillStyle=AGUA;x.fillRect(X-2,Y-2,vw+4,vh+4);
   // brilhos que nascem e somem, presos ao mar

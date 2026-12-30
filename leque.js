@@ -19,7 +19,7 @@ const ligarLeque=(jogo,poe,som)=>{const $=i=>document.getElementById(i),fig=k=>`
  const pinta=()=>{const G=[['Fruta',B.M()[0]],['Poderes',B.T().flat()]].filter(g=>g[1].length),s=JSON.stringify(G.map(([,L])=>L.map(o=>[o.k,o.c,o.v<o.c,Math.ceil(o.x),o.l])));if(s===sinal)return;sinal=s;lista=G.flatMap(g=>g[1]);barra.innerHTML='';let n=0;
   for(const[t,L]of G){const g=document.createElement('div');g.className='grupo';g.innerHTML=`<i>${t}</i>`;for(const o of L){const p=document.createElement('div'),i=n++;p.className='vaga'+(o.v<o.c||o.x>0?' sem':'')+(o.l?' liga':'');p.dataset.k=o.k;p.innerHTML=`${o.h}<kbd>${i+1}</kbd><b>${o.l?'ligado':o.c}</b><span>${o.n}</span>${o.x>0?`<em>${Math.ceil(o.x)}</em>`:''}`;p.onpointerdown=e=>{e.preventDefault();som();lista[i].usa()};g.append(p)}barra.append(g)}};
  addEventListener('keydown',e=>{if(pc()&&!e.repeat&&!jogo.lendo&&!jogo.paz&&+e.key)lista[e.key-1]?.usa()});
- let vez=0;return()=>{if(ab&&(jogo.lendo||jogo.paz))fecha();if(vez++%12)return;if(pc())pinta();
+ let vez=0;return()=>{if(ab&&(jogo.lendo||jogo.paz))fecha();if(vez++%12)return;pinta();
   const F=jogo.fruta,f=$('M'),t=$('T'),P=B.T().flat();f.classList.toggle('falta',!F);t.classList.toggle('falta',!P.length);
   if(F&&f.dataset.s!==F){f.dataset.s=F;f.innerHTML=img(FRARTE.ico(F))+'<span>Fruta</span>';f.setAttribute('aria-label','Habilidades da fruta')}
   if(!t.dataset.s){t.dataset.s=1;t.innerHTML=fig('braco')+'<span>Poderes</span>';t.setAttribute('aria-label','Poderes dela')}

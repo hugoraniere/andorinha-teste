@@ -66,8 +66,12 @@ class Caminho extends Combate{
  // faixa de chão entre a e b, presa no mundo; a segunda chega aos poucos por cima da primeira
  faixa(x,q,a,b){const A=ARTE.cam,[sy,sh]=A.q.chao[q],T=840,k=A.chao.width/T,h=sh/k;for(let i=Math.floor(a/T);i*T<b;i++){const u=Math.max(a,i*T)-i*T,v=Math.min(b,i*T+T)-i*T;if(v<=u)continue;x.save();if(i&1){x.translate(i*T+T,0);x.scale(-1,1);x.drawImage(A.chao,(T-v)*k,sy,(v-u)*k,sh,T-v-.2,CHAO-35,v-u+.4,h)}else{x.translate(i*T,0);x.drawImage(A.chao,u*k,sy,(v-u)*k,sh,u-.2,CHAO-35,v-u+.4,h)}x.restore()}}
  cenario(x,X0,Y0,e,W,H){const A=ARTE.cam,cx=X0+W/e/2,g=(CHAO-Y0)*e,z=(e*276/H)**.35,m=this.pesoMata(cx);x.setTransform(1,0,0,1,0,0);
-  const longe=(im,hz,p,al)=>{const h=H*1.04*z,w=h*im.width/im.height;x.globalAlpha=al;this.repete(x,im,0,im.height,w,g-H*.29*z-h*hz,h,cx*H/276*p+w*.3,W,1);x.globalAlpha=1};
-  if(m<1)longe(A['longe-mar'],.667,.045,1);if(m>0)longe(A['longe-mata'],.542,.06,m);
+  // o fundo distante quase não anda: fica guardado pronto e só é refeito quando muda um ponto na tela
+  const chave=[W,H,Math.round(cx*H/276*.045),m>0&&Math.round(cx*H/276*.06),Math.round(g),Math.round(z*500),Math.round(m*60)].join();
+  if(chave!==this.fundoChave){this.fundoChave=chave;const c=this.fundoPronto||=document.createElement('canvas');if(c.width!==W||c.height!==H){c.width=W;c.height=H}const y=c.getContext('2d');y.clearRect(0,0,W,H);y.imageSmoothingQuality='medium';
+   const longe=(im,hz,p,al)=>{const h=H*1.04*z,w=h*im.width/im.height;y.globalAlpha=al;this.repete(y,im,0,im.height,w,g-H*.29*z-h*hz,h,cx*H/276*p+w*.3,W,1);y.globalAlpha=1};
+   if(m<1)longe(A['longe-mar'],.667,.045,1);if(m>0)longe(A['longe-mata'],.542,.06,m)}
+  x.drawImage(this.fundoPronto,0,0);
   // sobra embaixo da imagem do mar, se a câmera sobe no pulo
   const meio=(i,alt,p,al)=>{const[sy,sh]=A.q.meio[i],f=e*mix(1,276*e/H,-.35),h=alt*f,w=h*A.meio.width/sh;x.globalAlpha=al;this.repete(x,A.meio,sy,sh,w,g-13*e-h,h,cx*f*p+w*.2,W);x.globalAlpha=1};
   if(m<1)meio(0,112,.32,1-m);if(m>0)meio(1,212,.36,m);

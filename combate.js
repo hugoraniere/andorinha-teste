@@ -34,6 +34,7 @@ const GOLPES={
  socoC:{ate:[.08,.2],solta:.28,dur:.5,alc:78,dano:3,emp:300,sobe:120,dh:48,al:42,para:.12,anda:280,som:'pesado',c:'pesado',forte:1},
  chuteC:{ate:[.08,.2],solta:.28,dur:.5,alc:72,dano:2.5,emp:260,sobe:240,dh:54,al:44,para:.11,anda:220,som:'pesado',c:'pesado',chute:1,forte:1},
  corteC:{ate:[.08,.2],solta:.28,dur:.52,alc:90,dano:3.5,emp:120,sobe:90,dh:44,al:52,para:.12,anda:220,som:'pesado',c:'pesado',fio:1,forte:1,chao:1},
+ ePes:{ate:[.09,.2],solta:.28,dur:.52,alc:92,dano:3.5,emp:220,sobe:90,dh:44,al:52,para:.11,anda:220,som:'pesado',c:'pesado',fio:1,forte:1},
  eBaixo:{ate:[.09,.19],solta:.2,dur:.42,alc:72,dano:2,emp:20,sobe:120,dh:12,al:30,para:.06,anda:190,som:'corte',c:'leve',fio:1,forte:1},
  arSocoCima:{ar:1,ate:[.08,.2],solta:.18,dur:.36,alc:50,dano:1.5,emp:15,sobe:290,dh:76,al:56,para:.06,som:'bate',c:'leve',cima:1},
  arMarreta:{ar:1,ate:[.12,9],solta:9,dur:9,alc:46,dano:2.5,emp:40,sobe:0,desce:1,dh:12,al:34,para:.09,som:'pesado',c:'pesado',forte:1,fim:'crava'},
@@ -44,7 +45,7 @@ const GOLPES={
 // o acerto vale quando a pose do golpe chega, nunca antes: o tempo sai da trilha
 for(const n in GOLPES){const t=TH[n].find(q=>q[2]===2)[0],g=GOLPES[n];g.ate=[t-.004,Math.max(g.ate[1],t+.07)];g.solta=Math.max(g.solta,t+.05)}
 // arco da lâmina ou do pé: centro, raio, de qual ângulo a qual
-const ARCO={e1:[8,-48,60,-2.1,.75],e2:[8,-46,60,1.0,-1.0],eCima:[8,-52,62,.85,-1.7],eAr:[6,-46,58,-2,.95],chuteCima:[-2,-38,50,.7,-1.35],arCima:[-2,-42,50,.7,-1.6],gancho:[6,-46,46,1.1,-1.5],alto:[-2,-44,52,.5,-1.1],giro:[-2,-46,58,1.2,-.35],calcanhar:[-2,-46,54,-1.5,.75],socoCima:[6,-46,46,1.1,-1.5],socoDiag:[8,-46,50,.7,-.9],socoDesce:[6,-44,50,-1.6,.7],voadora:[0,-42,58,.5,-.3],chuteC:[-2,-42,56,.8,-.4],corteC:[8,-48,68,-2.2,.95],eBaixo:[8,-30,60,-.9,.6],eArCima:[8,-50,58,.8,-1.7],arSocoCima:[4,-50,46,.8,-1.6]};
+const ARCO={ePes:[8,-48,68,-2.2,.95],e1:[8,-48,60,-2.1,.75],e2:[8,-46,60,1.0,-1.0],eCima:[8,-52,62,.85,-1.7],eAr:[6,-46,58,-2,.95],chuteCima:[-2,-38,50,.7,-1.35],arCima:[-2,-42,50,.7,-1.6],gancho:[6,-46,46,1.1,-1.5],alto:[-2,-44,52,.5,-1.1],giro:[-2,-46,58,1.2,-.35],calcanhar:[-2,-46,54,-1.5,.75],socoCima:[6,-46,46,1.1,-1.5],socoDiag:[8,-46,50,.7,-.9],socoDesce:[6,-44,50,-1.6,.7],voadora:[0,-42,58,.5,-.3],chuteC:[-2,-42,56,.8,-.4],corteC:[8,-48,68,-2.2,.95],eBaixo:[8,-30,60,-.9,.6],eArCima:[8,-50,58,.8,-1.7],arSocoCima:[4,-50,46,.8,-1.6]};
 // Combos: J soco, E chute, _ pausa (soltar tudo um instante e bater quando o corpo brilha). Combo novo = uma linha.
 // de: 0 = já sabe; os outros a caminhada ensina, na ordem de LICOES (caminho.js)
 const COMBOS=[
@@ -66,7 +67,7 @@ const COMBOS=[
  {n:'Fio e fundo',s:'J_J',g:['e1','corteC'],de:99,pr:['fio',2],a:'fio'},
  {n:'Onda de aço',s:'JEJ',g:['e1','joelhada','eCima'],de:99,pr:['fio',3],a:'fio'}];
 const PAUSA=[.17,.8]; // segundos parado, depois do golpe, em que o próximo toque conta como pausa
-const NOMES={s1:'Soco',s2:'Cruzado',cotov:'Cotovelo',gancho:'Gancho',punhos:'Dois punhos',joelhada:'Joelhada',alto:'Chute alto',giro:'Chute rodado',calcanhar:'Calcanhar',s3:'Chute que derruba',c1:'Chute reto',chuteCima:'Chute para cima',rasteira:'Rasteira',arSoco:'Soco no ar',arChute:'Chute no ar',arCima:'Chute no ar, para cima',mergulho:'Chute para baixo',e1:'Corte',e2:'Corte de volta',e3:'Estocada',eCima:'Corte para cima',eAr:'Corte no ar',eMergulho:'Lâmina para baixo',socoCima:'Soco para cima',socoDiag:'Soco na diagonal',socoBaixo:'Soco baixo',socoDesce:'Marretada',voadora:'Voadora',socoC:'Soco carregado',chuteC:'Chute carregado',corteC:'Corte carregado',eBaixo:'Corte baixo',arSocoCima:'Soco no ar, para cima',arMarreta:'Marretada no ar',eArCima:'Corte no ar, para cima',defesa:'Defesa: segura quase tudo',aparo:'Aparar na hora certa',esquiva:'Esquiva'};
+const NOMES={s1:'Soco',s2:'Cruzado',cotov:'Cotovelo',gancho:'Gancho',punhos:'Dois punhos',joelhada:'Joelhada',alto:'Chute alto',giro:'Chute rodado',calcanhar:'Calcanhar',s3:'Chute que derruba',c1:'Chute reto',chuteCima:'Chute para cima',rasteira:'Rasteira',arSoco:'Soco no ar',arChute:'Chute no ar',arCima:'Chute no ar, para cima',mergulho:'Chute para baixo',e1:'Corte',e2:'Corte de volta',e3:'Estocada',eCima:'Corte para cima',eAr:'Corte no ar',eMergulho:'Lâmina para baixo',socoCima:'Soco para cima',socoDiag:'Soco na diagonal',socoBaixo:'Soco baixo',socoDesce:'Marretada',voadora:'Voadora',socoC:'Soco carregado',chuteC:'Chute carregado',corteC:'Corte carregado',ePes:'Golpe pesado',eBaixo:'Corte baixo',arSocoCima:'Soco no ar, para cima',arMarreta:'Marretada no ar',eArCima:'Corte no ar, para cima',defesa:'Defesa: segura quase tudo',aparo:'Aparar na hora certa',esquiva:'Esquiva'};
 class Combate extends Manga{
  zerar(){super.zerar();const h=this.h;Object.assign(h,{fol:100,mare:50,arma:'mao',cob:0,cobN:0,cansa:0,bf:null});Object.assign(this,{prumo:0,prumoN:0,calma:null,calmaN:0,arcos:[],nome:null,combo:0,comboT:-9})}
  diz(n){this.nome={n,t:this.t}}
@@ -74,9 +75,9 @@ class Combate extends Manga{
  proximo(d,f=()=>1){const h=this.h;let m=null;for(const q of this.gente)if(q.vida>0&&!['desmaia','caido'].includes(q.est)&&f(q)){const k=Math.abs(q.x-h.x);if(k<d){d=k;m=q}}return m}
  escolhe(k,o){const h=this.h,ar=h.y<-1,esp=h.arma==='espada',cima=o.W,baixo=o.S,ant=GOLPES[h.est];
   const boba=this.boba?.(),lado=o.A||o.D;if(k==='J'&&!boba){if(ar){if(baixo||!esp&&(h.arN||0)>=3)return esp?'eMergulho':'arMarreta';if(cima)return esp?'eArCima':'arSocoCima'}else if(cima||baixo){h.seq='';return cima?esp?'eCima':lado?'socoDiag':'socoCima':esp?'eBaixo':lado?'socoDesce':'socoBaixo'}}
-  if(ar){if(baixo&&(!DEDO||k==='E'))return esp?'eMergulho':'mergulho';if(cima)return'arCima';return k==='E'?'arChute':esp?'eAr':'arSoco'}
-  if(cima||baixo){h.seq='';return cima?esp&&k==='J'?'eCima':'chuteCima':'rasteira'}
-  {const n=this.combina(k,ant);if(n)return n}if(k==='E')return(h.est==='c1'||h.est==='s2')&&(!this.sabe||this.sabe.has('Três tempos'))?'s3':'c1';
+  if(ar){if(baixo&&(!DEDO||k==='E'))return esp?'eMergulho':'mergulho';if(cima)return'arCima';return k==='E'?esp?'eMergulho':'arChute':esp?'eAr':'arSoco'}
+  if(cima||baixo){h.seq='';return cima?esp?'eCima':'chuteCima':esp?'eBaixo':'rasteira'}
+  {const n=this.combina(k,ant);if(n)return n}if(k==='E'&&esp)return'ePes';if(k==='E')return(h.est==='c1'||h.est==='s2')&&(!this.sabe||this.sabe.has('Três tempos'))?'s3':'c1';
   if(ant&&ant.seg&&h.t<ant.dur+.1){if(esp)return/^e[12]$/.test(h.est)?ant.seg:'e1';return/^s[12]$/.test(h.est)?ant.seg:h.est==='c1'?'s2':'s1'}
   if(h.ult&&this.t-h.ultT<.28){const u=GOLPES[h.ult];if(u&&u.seg&&(esp?/^e/:/^s/).test(u.seg)&&/^[se]\d$/.test(h.ult))return u.seg}return esp?'e1':'s1'}
  // procura o próximo golpe entre os combos que ela sabe
