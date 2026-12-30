@@ -8,7 +8,7 @@ const TECICO=(k,bloco)=>`arte/${bloco?'pausa/':''}tec-${TEC[k]?k:'quebramar'}.we
 {const P=Fase.prototype,V={};for(const n of['zerar','heroi','frente','fundoDe','montaArena'])V[n]=P[n];const CINZA=['#17110f','#c9a473','#ecd6ab'];
 Object.assign(P,{
  zerar(){this.tecs=[];this.rec={};V.zerar.call(this)},
- montaArena(){V.montaArena.call(this);if(!this.ataque&&!this.comTudo){this.h.mare=100;this.dica='Toca em Poderes, embaixo, para escolher a técnica.'}},
+ montaArena(){V.montaArena.call(this);if(!this.ataque&&!this.comTudo){this.h.mare=100;this.dica=document.body.classList.contains('pc')?'Aperta o número da técnica, na barra de baixo.':'Toca em Poderes, embaixo, para escolher a técnica.'}},
  sabeTec(k){return!!this.arena||!(this.idade<1)&&this.nivel('mao')>=TEC[k].nv},
  temTec(){return Object.keys(TEC).some(k=>this.sabeTec(k))},
  heroi(h,o,dt){if(h!==this.h)return V.heroi.call(this,h,o,dt);if(this.conv||this.cena||this.troca||this.paz)o={...o,T:0};const novo=o.T&&!h.antT;h.antT=o.T;const iT=novo?this.qualT??(o.W?2:o.D||o.A?1:0):0;if(novo)this.qualT=null;

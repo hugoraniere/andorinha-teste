@@ -165,7 +165,7 @@ class Fase extends Caminho{
   // o que dá para fazer, escrito em cima de quem ou do quê
   this.chamados(x,W,H);
   const m=this.passoH<0?this.metaC():META[this.passoH],au=this.aula&&this.t-this.aula.t<4.6,pl=this.placaL&&this.t-this.placaL.t<3.2;if(m&&this.paz&&!this.conv&&!this.cena&&!au&&!pl){const s=H*.038;x.font=`700 ${s}px Painel,system-ui`;const w=x.measureText(m).width+s*2;x.fillStyle='#17110fd8';x.beginPath();x.roundRect(W/2-w/2,H*.03,w,s*2.1,s);x.fill();x.fillStyle='#ffd35c';x.textAlign='center';x.fillText(m,W/2,H*.03+s*1.4);x.textAlign='left'}
-  if(this.dica&&!this.paz)this.faixaDica(x,this.dica,this.tem?.has('O')?W*.455:W*.58,H*.03,H,this.tem?.has('O')?W*.4:0);
+  if(this.dica&&!this.paz)this.faixaDica(x,this.dica,document.body.classList.contains('pc')?W*.62:this.tem?.has('O')?W*.455:W*.58,H*.03,H,this.tem?.has('O')?W*.4:0);
   const c=this.casca;if(c&&c.vida>0&&!this.paz){const w=H*.62,X=W/2-w/2,Y=H*.075;this.letra(x,'Casca-Velha',W/2,Y-H*.012,H*.042,'#ffb59a');x.fillStyle=TINTAM;x.beginPath();x.roundRect(X-H*.007,Y-H*.0,w+H*.014,H*.036,H*.01);x.fill();x.fillStyle='#d0483c';x.fillRect(X,Y+H*.007,w*Math.max(0,c.vida/c.max),H*.022);x.fillStyle='#fff8e6';x.fillRect(X+w/2-1,Y+H*.007,2,H*.022)}
   const t=this.titulo;if(t){const u=this.t-t.t;if(u>4)this.titulo=null;else if(u>0){x.globalAlpha=lim(u*2,0,1)*lim((4-u)*2,0,1);this.letra(x,t.a,W/2,H*.2,H*.12);this.letra(x,t.b,W/2,H*.27,H*.052,'#ffd35c');x.globalAlpha=1}}
   this.pintaConversa(x,W,H);const q=this.troca;let s=q?1-Math.abs(lim((this.t-q.t)/.7,0,1)*2-1):0;if(this.fimF)s=lim((this.t-this.fimF)/.8,0,.86);if(s>0){x.setTransform(1,0,0,1,0,0);x.globalAlpha=lim(s*1.3,0,1);x.fillStyle=TINTAM;x.fillRect(0,0,W,H);x.globalAlpha=1}}

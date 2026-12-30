@@ -45,7 +45,7 @@ Object.assign(P,{
  montaArena(){V.montaArena.call(this);if(this.ataque||!this.fruta&&!this.surpresa)return;const h=this.h;h.x=460;h.fol=100;for(const p of this.mapa.P.gente)p.some=1;this.dica=null;
   if(this.fruta){const f=FRUTAS[this.fruta];this.titulo={t:this.t,a:'Fruta '+this.nomeFr(),b:f.tipo+(f.sub?' '+f.sub:'')};this.dicaFr()}else{this.titulo={t:this.t,a:'Uma fruta na areia',b:'Ninguém sabe qual é'};this.arenaT=0;this.sabeFr=0;this.achada=this.sorteia();this.frutaX=h.x+110;const n=this.mapa.P.gente.find(p=>p.n==='nonato');if(n){n.some=0;n.x=h.x+330;n.lado=-1}}},
  nomeFr(k=this.fruta){return(k==='polvora'?'da ':'do ')+FRUTAS[k].n},
- dicaFr(){const p=FRUTAS[this.fruta].p.map(k=>PODER[k].n);this.dica=`Toca na fruta, embaixo: ${p.join(', ')}.`;this.dicaC=this.t+5},
+ dicaFr(){const p=FRUTAS[this.fruta].p.map(k=>PODER[k].n);this.dica=document.body.classList.contains('pc')?`Aperta 1, 2 ou 3: ${p.join(', ')}.`:`Toca na fruta, embaixo: ${p.join(', ')}.`;this.dicaC=this.t+5},
  // ---------- achou: ninguém sabe que fruta é. Ela decide se come no escuro, se guarda ou se leva para quem conhece
  pontos(){if(!this.arena||!this.surpresa||this.fruta)return V.pontos.call(this);const h=this.h,n=this.mapa.P.gente.find(p=>p.n==='nonato'),ve=()=>this.painel(TELAS.achada);
   if(this.frutaX)return[{x:this.frutaX-24,y:-62,t:'Pegar',f:()=>{this.frutaX=0;this.som('passo',.6);ve()}}];if(this.cena)return[];
