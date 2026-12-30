@@ -113,7 +113,7 @@ class Combate extends Manga{
  // quanto da pancada passa pela defesa de braço nu
  fura(){return .3}
  heroi(h,o,dt){const E=h.est,cong=this.calma&&this.calma.t0;
-  if(h.cob){h.fol-=CUSTO.cobreSeg*dt;if(h.fol<=0){h.fol=0;h.cob=0;h.cansa=.9;this.diz('Sem fôlego: o braço volta ao normal')}}h.cobN+=lim((h.cob?1:0)-h.cobN,-dt*4,dt*4.5);h.cansa-=dt;if(h.cansa<0&&E!=='defesa'&&!h.cob)h.fol=Math.min(100,h.fol+dt*42);h.mare=Math.min(100,h.mare+dt*2);
+  if(h.cob){h.fol-=CUSTO.cobreSeg*dt;if(h.fol<=0){h.fol=0;h.cob=0;h.cansa=.9;this.diz('Sem fôlego: o braço volta ao normal')}}h.cobN+=lim((h.cob?1:0)-h.cobN,-dt*4,dt*4.5);h.cansa-=dt;if(h.cansa<0&&E!=='defesa'&&!h.cob&&!h.forma&&!h.fera)h.fol=Math.min(100,h.fol+dt*(this.paz?42:10));h.mare=Math.min(100,h.mare+dt*2);
   if(this.prumo>0)this.prumo-=dt;this.prumoN+=lim((this.prumo>0?1:0)-this.prumoN,-DT*4,DT*7);
   const an=h.ant||{},novo=k=>o[k]&&!an[k];for(const k of['J','E','K','P'])if(novo(k))h.bf={k,t:this.t};if(novo('W'))h.wT=this.t;
   if(['voa','caido'].includes(E)||h.vida<=0){h.bf=null;h.ant={};Jogo.prototype.heroi.call(this,h,{},dt);h.ant=o;h.x=lim(h.x,BORDA[0]+8,BORDA[1]-8);return}

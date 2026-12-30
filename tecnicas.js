@@ -7,14 +7,14 @@ Object.assign(TH,{quebramar:[[.12,'armaForte'],[.36,'armaForte'],[.41,'socoForte
 const TECICO=(k,bloco)=>`arte/${bloco?'pausa/':''}tec-${TEC[k]?k:'quebramar'}.webp?v=21`;
 {const P=Fase.prototype,V={};for(const n of['zerar','heroi','frente','fundoDe','montaArena'])V[n]=P[n];const CINZA=['#17110f','#c9a473','#ecd6ab'];
 Object.assign(P,{
- zerar(){this.tecs=[];V.zerar.call(this)},
- montaArena(){V.montaArena.call(this);if(!this.ataque&&!this.comTudo){this.h.mare=100;this.dica='Segura o botão da técnica e desliza para trocar.'}},
+ zerar(){this.tecs=[];this.rec={};V.zerar.call(this)},
+ montaArena(){V.montaArena.call(this);if(!this.ataque&&!this.comTudo){this.h.mare=100;this.dica='Toca em Poderes, embaixo, para escolher a técnica.'}},
  sabeTec(k){return!!this.arena||!(this.idade<1)&&this.nivel('mao')>=TEC[k].nv},
  temTec(){return Object.keys(TEC).some(k=>this.sabeTec(k))},
  heroi(h,o,dt){if(h!==this.h)return V.heroi.call(this,h,o,dt);if(this.conv||this.cena||this.troca||this.paz)o={...o,T:0};const novo=o.T&&!h.antT;h.antT=o.T;const iT=novo?this.qualT??(o.W?2:o.D||o.A?1:0):0;if(novo)this.qualT=null;
   if(novo&&this.temTec()&&h.vida>0&&h.y>-70&&!TEC[h.est]&&!PODER[h.est]&&!['voa','caido','dor','quebrada','calmaria','esquiva','morde'].includes(h.est)&&!(GOLPES[h.est]&&!h.acertou&&h.t<GOLPES[h.est].ate[1])){const d=(o.D?1:0)-(o.A?1:0),k=Object.keys(TEC)[iT],T=TEC[k];
-   if(!this.sabeTec(k))this.diz(`${T.n}: abre com Mãos nível ${T.nv}`);else if(h.mare<T.c)this.diz('Falta energia: acerta golpes para encher');
-   else{h.mare-=T.c;h.y=h.vy=h.vx=0;h.arma='mao';h.seq='';h.bf=null;h.wT=0;const m=this.proximo(260);if(d)h.lado=d;else if(m)h.lado=Math.sign(m.x-h.x)||h.lado;h.vai(k);h.inv=Math.max(h.inv,T.d-.1);h.dirT=h.lado;if(k==='ancora')this.cortaOlho('jan',T.n,'#a8382a');else this.diz(T.n.toUpperCase());this.som('sobe',.4);return}}
+   if(!this.sabeTec(k))this.diz(`${T.n}: abre com Mãos nível ${T.nv}`);else if(this.rec?.[k]>this.t)this.diz(`${T.n}: espera ${Math.ceil(this.rec[k]-this.t)} s`);else if(h.mare<T.c)this.diz('Falta energia: acerta golpes para encher');
+   else{h.mare-=T.c;(this.rec??={})[k]=this.t+[4,8,20][iT];h.y=h.vy=h.vx=0;h.arma='mao';h.seq='';h.bf=null;h.wT=0;const m=this.proximo(260);if(d)h.lado=d;else if(m)h.lado=Math.sign(m.x-h.x)||h.lado;h.vai(k);h.inv=Math.max(h.inv,T.d-.1);h.dirT=h.lado;if(k==='ancora')this.cortaOlho('jan',T.n,'#a8382a');else this.diz(T.n.toUpperCase());this.som('sobe',.4);return}}
   if(TEC[h.est])return this.moveTec(h,o,dt);V.heroi.call(this,h,o,dt)},
  bateTec(m,o){const v=m.vida;this.fere(m,{x:m.x,y:Math.min(-14,(m.y||0)-42),f:1.4,...o,emp:m.casca?0:o.emp,sobe:m.casca||m.forte&&!o.abre?0:o.sobe});if(o.ar)m.clarao=0,this.efx=this.efx.filter(z=>z.tipo!=='estrela');this.contaGolpe?.({chute:o.chute},Math.min(v,v-m.vida));this.combo=this.t-this.comboT<1.5?this.combo+1:1;this.comboT=this.t;if((m.forte||m.casca)&&m.vida>0&&o.tonto)m.vai('tonto')},
  moveTec(h,o,dt){const e=h.est,t=h.t+=dt,vivos=()=>this.gente.filter(m=>m.vida>0&&!m.mi&&!['desmaia','fim'].includes(m.est));h.ant=o;h.cansa=Math.max(h.cansa,.1);

@@ -44,7 +44,7 @@ class Manga extends Conves{
   const al={x:perto&&Math.abs(perto.x-h.x)<190?(h.x+perto.x)/2:h.x+h.lado*24,H:lim((dist+150)/ar,142,176)*(h.est==='vence'?.86:1)*(h.est==='carga'?.93:1)};{const alto=Math.max(-h.y,...(perto?[-perto.y]:[]));if(alto>12)al.H=Math.max(al.H,(alto+100)/.8)}const c=this.vis||(this.vis={...al,n:this.n}),dt=(this.n-c.n)*DT;c.n=this.n;if(this.mira)this.mira(al);c.x+=(al.x-c.x)*(1-Math.exp(-dt*5));c.H+=(al.H-c.H)*(1-Math.exp(-dt*(al.H>c.H+8?11:3.5)));
   let Hv=c.H/(1+this.soco*1.6);if(EST==='K')Hv=Math.max(Hv,(106-h.y)/.8); // a cabeça da personagem nunca sai do quadro, nem no pulo
   const e=H/Hv,lw=W/e/2,sx=Math.sin(t*91)*this.tremor*.35,sy=Math.cos(t*77)*this.tremor*.25,X0=lim(EST==='K'?lim(c.x,h.x-lw+46,h.x+lw-46):c.x,lw,MUNDO-lw)-lw+sx,Y0=CHAO-Hv*(c.F=(c.F??.8)+((al.F??.8)-(c.F??.8))*(1-Math.exp(-dt*6)))+sy;
-  this.vista={x:X0,y:Y0,w:W/e,h:Hv};x.setTransform(e,0,0,e,-X0*e,-Y0*e);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  this.vista={x:X0,y:Y0,w:W/e,h:Hv};x.setTransform(e,0,0,e,-X0*e,-Y0*e);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
   const imp=t-this.quadroT,seco=imp>=0&&imp<.055; // um só quadro de impacto, no golpe que derruba
   if(this.cenario)this.cenario(x,X0,Y0,e,W,H);else{const f=ARTE.fundo,Hf=MUNDO*f.height/f.width;x.drawImage(f,0,CHAO-Hf*PISO,MUNDO,Hf)}
   if(this.fundoDe)this.fundoDe(x,X0,Y0,W/e,Hv);

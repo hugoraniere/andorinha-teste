@@ -6,12 +6,13 @@ const FRUTAS={
  breu:{n:'Breu',tipo:'Logia',sub:'',cor:'#6b5688',p:['poca','puxao','punhao'],t:'O corpo vira breu de calafetar navio: golpe comum atravessa e a arma gruda.'},
  eco:{n:'Eco',tipo:'Paramécia',sub:'',cor:'#f0b93a',p:['silencio','coro','refrao'],t:'Todo golpe volta a bater sozinho, um instante depois.'},
  no:{n:'Nó',tipo:'Paramécia',sub:'',cor:'#d9ad68',p:['laco','balanco','amarra'],t:'O braço vira corda: soco e chute alcançam o dobro.'}};
-// c = fôlego no começo; no nível 4 custa como golpe leve (4) ou pesado (9). g: p parada, a andando, c para cima
-const PODER={virar:{g:'p',n:'Forma mista',c:26,d:1,t:'Troca entre gente e metade cobra. Gasta fôlego enquanto dura.'},facho:{g:'a',n:'Facho',c:34,d:.95,t:'O olho acende e cega quem está na frente.'},fera:{g:'c',n:'Cobra inteira',c:55,d:99,t:'Vira o bicho todo. Anda por cima deles, Soco morde.'},
- faisca:{g:'p',n:'Faísca',c:24,d:.62,t:'Acende a pólvora que os golpes grudaram neles.'},rastilho:{g:'a',n:'Rastilho',c:34,d:.8,t:'Vira pó, atravessa todos e o rastro explode.'},paiol:{g:'c',n:'Paiol',c:70,d:2,t:'Some numa nuvem de pólvora e tudo explode.'},
- poca:{g:'p',n:'Poça',c:26,d:.7,t:'O chão vira breu e prende os pés de todos.'},puxao:{g:'a',n:'Puxão',c:34,d:.95,t:'O braço de breu agarra quem está longe e traz.'},punhao:{g:'c',n:'Punho de breu',c:70,d:1.75,t:'Um punho gigante cai em cima deles.'},
- silencio:{g:'p',n:'Silêncio',c:24,d:1.5,t:'Guarda a pancada que levar e devolve em dobro.'},coro:{g:'a',n:'Coro',c:36,d:1,t:'Avança socando, com quatro ecos atrás.'},refrao:{g:'c',n:'Refrão',c:70,d:2.3,t:'Os ecos batem de todos os lados.'},
- laco:{g:'p',n:'Laço',c:24,d:.8,t:'Laça os dois lados, traz para perto e deixa amarrado.'},balanco:{g:'a',n:'Balanço',c:32,d:.95,t:'Pendura no alto e atravessa chutando.'},amarra:{g:'c',n:'Amarra',c:70,d:1.9,t:'Amarra todos, ergue e joga no chão.'}};
+// c = fôlego no começo; no nível 4 custa 35% menos. g: p parada, a andando, c para cima. CD = recarga em segundos
+const CD={p:4,a:8,c:20};
+const PODER={virar:{g:'p',n:'Forma mista',c:20,d:1,t:'Troca entre gente e metade cobra. Gasta fôlego enquanto dura.'},facho:{g:'a',n:'Facho',c:45,d:.95,t:'O olho acende e cega quem está na frente.'},fera:{g:'c',n:'Cobra inteira',c:50,d:99,t:'Vira o bicho todo. Anda por cima deles, Soco morde.'},
+ faisca:{g:'p',n:'Faísca',c:30,d:.62,t:'Acende a pólvora que os golpes grudaram neles.'},rastilho:{g:'a',n:'Rastilho',c:45,d:.8,t:'Vira pó, atravessa todos e o rastro explode.'},paiol:{g:'c',n:'Paiol',c:70,d:2,t:'Some numa nuvem de pólvora e tudo explode.'},
+ poca:{g:'p',n:'Poça',c:30,d:.7,t:'O chão vira breu e prende os pés de todos.'},puxao:{g:'a',n:'Puxão',c:45,d:.95,t:'O braço de breu agarra quem está longe e traz.'},punhao:{g:'c',n:'Punho de breu',c:70,d:1.75,t:'Um punho gigante cai em cima deles.'},
+ silencio:{g:'p',n:'Silêncio',c:30,d:1.5,t:'Guarda a pancada que levar e devolve em dobro.'},coro:{g:'a',n:'Coro',c:45,d:1,t:'Avança socando, com quatro ecos atrás.'},refrao:{g:'c',n:'Refrão',c:70,d:2.3,t:'Os ecos batem de todos os lados.'},
+ laco:{g:'p',n:'Laço',c:30,d:.8,t:'Laça os dois lados, traz para perto e deixa amarrado.'},balanco:{g:'a',n:'Balanço',c:45,d:.95,t:'Pendura no alto e atravessa chutando.'},amarra:{g:'c',n:'Amarra',c:70,d:1.9,t:'Amarra todos, ergue e joga no chão.'}};
 const GESTO={p:'Parada',a:'Andando',c:'Para cima'},NIVELFR=[8,22,42,70];
 Object.assign(PH,{
  frA:pose('guarda',{x:20,y:-480,inc:.22,tor:.5,cab:-.1,mx:470,my:-640,ma:0,lx:520,ly:-760,la:-.1,aberta:1,px:250,fx:-260,fy:-140,fa:.3,cara:'foco'}),
@@ -34,7 +35,7 @@ Object.defineProperty(CUSTO,'fruta',{get:()=>jogo.precoFr(12,4)})}
 {const P=Fase.prototype,V={};for(const n of['zerar','aplica','heroi','pontos','montaArena','treinar','sairTreino','frente','fundoDe','cenario','passo','fere','apanha','mandaMarujo','escolhe','figura','poe','mira','pula'])V[n]=P[n];
 const A=FRARTE,S=Math.sin,PI=Math.PI,FORA=['voa','caido','dor','quebrada','calmaria','esquiva','morde'],LOGIA={polvora:1,breu:1};
 Object.assign(P,{
- zerar(){this.fxs=[];this.ecos=[];V.zerar.call(this);this.h.forma=0},
+ zerar(){this.fxs=[];this.ecos=[];this.rec={};V.zerar.call(this);this.h.forma=0},
  aplica(n){V.aplica.call(this,this.comTudo?11:n);if(this.fruta)this.tem.add('M')},
  // ---------- experimentar: não mexe na história. Sem nome, a fruta da praia é surpresa
  provar(id){EFX.carrega();this.comTudo=1;this.ataque=0;this.fruta=id||null;this.surpresa=!id;this.provando=1;this.armaT='mao';this.treinar()},
@@ -44,7 +45,7 @@ Object.assign(P,{
  montaArena(){V.montaArena.call(this);if(this.ataque||!this.fruta&&!this.surpresa)return;const h=this.h;h.x=460;h.fol=100;for(const p of this.mapa.P.gente)p.some=1;this.dica=null;
   if(this.fruta){const f=FRUTAS[this.fruta];this.titulo={t:this.t,a:'Fruta '+this.nomeFr(),b:f.tipo+(f.sub?' '+f.sub:'')};this.dicaFr()}else{this.titulo={t:this.t,a:'Uma fruta na areia',b:'Ninguém sabe qual é'};this.arenaT=0;this.sabeFr=0;this.achada=this.sorteia();this.frutaX=h.x+110;const n=this.mapa.P.gente.find(p=>p.n==='nonato');if(n){n.some=0;n.x=h.x+330;n.lado=-1}}},
  nomeFr(k=this.fruta){return(k==='polvora'?'da ':'do ')+FRUTAS[k].n},
- dicaFr(){const p=FRUTAS[this.fruta].p.map(k=>PODER[k].n);this.dica=`Segura e desliza: ${p.join(', ')}.`;this.dicaC=this.t+5},
+ dicaFr(){const p=FRUTAS[this.fruta].p.map(k=>PODER[k].n);this.dica=`Toca na fruta, embaixo: ${p.join(', ')}.`;this.dicaC=this.t+5},
  // ---------- achou: ninguém sabe que fruta é. Ela decide se come no escuro, se guarda ou se leva para quem conhece
  pontos(){if(!this.arena||!this.surpresa||this.fruta)return V.pontos.call(this);const h=this.h,n=this.mapa.P.gente.find(p=>p.n==='nonato'),ve=()=>this.painel(TELAS.achada);
   if(this.frutaX)return[{x:this.frutaX-24,y:-62,t:'Pegar',f:()=>{this.frutaX=0;this.som('passo',.6);ve()}}];if(this.cena)return[];
@@ -59,7 +60,8 @@ Object.assign(P,{
  mudaNv(k,d){const n=lim(this.frNv(k)+d,0,4);(this.maestria??={})[k]=n?NIVELFR[n-1]:0},
  aprendeFr(q){const k=this.fruta;if(!k)return;const a=this.frNv();(this.maestria??={})[k]=(this.maestria[k]||0)+q;const n=this.frNv();if(n>a){this.diz(`Fruta nível ${n}: gasta menos fôlego`);this.som('sobe',.6)}},
  precoFr(a,b){return Math.round(mix(a,b,this.frNv()/4))},
- custoFr(k){const p=PODER[k];return Math.round(mix(p.c,p.g==='c'?CUSTO.pesado:CUSTO.leve,this.frNv(Object.keys(FRUTAS).find(f=>FRUTAS[f].p.includes(k)))/4))},
+ desconto(k=this.fruta){return 1-.35*this.frNv(k)/4},
+ custoFr(k){return Math.round(PODER[k].c*this.desconto(Object.keys(FRUTAS).find(f=>FRUTAS[f].p.includes(k))))},
  alvosFr(){return this.gente.filter(m=>m.vida>0&&!m.mi&&!m.casca&&!['desmaia','fim'].includes(m.est))},
  prende(m,s,k){m.preso=Math.max(m.preso||0,this.t+s);m.pk=k},
  bateFr(m,o){this.semPassiva=1;this.bateTec(m,o);this.semPassiva=0;const h=this.h;if(h.uma('xp'))this.aprendeFr(2)},
@@ -79,11 +81,11 @@ Object.assign(P,{
  // ---------- o botão
  heroi(h,o,dt){if(h!==this.h)return V.heroi.call(this,h,o,dt);if(this.conv||this.cena||this.troca||this.paz&&!PODER[h.est])o={...o,M:0};const novo=o.M&&!h.antM;h.antM=o.M;const iF=novo?this.qualFr??(o.W?2:o.D||o.A?1:0):0;if(novo)this.qualFr=null;
   if(h.est==='fera')return this.moveFera(h,o,dt,novo);
-  if(novo&&this.fruta&&h.vida>0&&h.y>-70&&!PODER[h.est]&&!TEC[h.est]&&!FORA.includes(h.est)&&!(GOLPES[h.est]&&!h.acertou&&h.t<GOLPES[h.est].ate[1])){const d=(o.D?1:0)-(o.A?1:0),k=FRUTAS[this.fruta].p[iF],p=PODER[k],c=k==='virar'&&h.forma?0:this.custoFr(k),falta=iF===2?(h.grandeT||-9)+6-this.t:0;
+  if(novo&&this.fruta&&h.vida>0&&h.y>-70&&!PODER[h.est]&&!TEC[h.est]&&!FORA.includes(h.est)&&!(GOLPES[h.est]&&!h.acertou&&h.t<GOLPES[h.est].ate[1])){const d=(o.D?1:0)-(o.A?1:0),k=FRUTAS[this.fruta].p[iF],p=PODER[k],c=k==='virar'&&h.forma?0:this.custoFr(k),falta=k==='virar'&&h.forma?0:(this.rec?.[k]||0)-this.t;
    if(falta>0)this.diz(`${p.n}: espera ${Math.ceil(falta)} s`);else if(h.fol<c)this.diz('Falta fôlego para '+p.n);
-   else{if(c)this.gasta(c);if(iF===2)h.grandeT=this.t;h.y=h.vy=h.vx=0;h.arma='mao';h.cob=0;h.seq='';h.bf=null;h.wT=0;h.guar=h.solta=0;const m=this.proximo(260);if(d)h.lado=d;else if(m)h.lado=Math.sign(m.x-h.x)||h.lado;h.vai(k);h.inv=k==='silencio'?0:Math.max(h.inv,k==='fera'?.5:p.d-.1);if(iF===2)this.cortaOlho('jan',p.n,FRUTAS[this.fruta].cor);else{this.diz(k==='virar'&&h.forma?'Volta a ser gente':p.n);this.som('sobe',.4)}if(k==='fera')h.fera={b:-9,n:Array.from({length:17},(_,i)=>h.x-h.lado*i*11)};return}}
+   else{if(c){this.gasta(c);(this.rec??={})[k]=this.t+CD[p.g]}h.y=h.vy=h.vx=0;h.arma='mao';h.cob=0;h.seq='';h.bf=null;h.wT=0;h.guar=h.solta=0;const m=this.proximo(260);if(d)h.lado=d;else if(m)h.lado=Math.sign(m.x-h.x)||h.lado;h.vai(k);h.inv=k==='silencio'?0:Math.max(h.inv,k==='fera'?.5:p.d-.1);if(iF===2)this.cortaOlho('jan',p.n,FRUTAS[this.fruta].cor);else{this.diz(k==='virar'&&h.forma?'Volta a ser gente':p.n);this.som('sobe',.4)}if(k==='fera')h.fera={b:-9,n:Array.from({length:17},(_,i)=>h.x-h.lado*i*11)};return}}
   if(h.est==='morde'){h.t+=dt;h.ant=o;h.vx=0;if(h.t>1.8)h.vai('parado');h.anima(dt,this);return}if(PODER[h.est])return this.movePod(h,o,dt);
-  if(h.forma){h.fol=Math.max(0,h.fol-this.precoFr(7,0)*dt);if(h.fol<=0){h.forma=0;h.cansa=.8;this.fxs.push({k:'vira',x:h.x,t:this.t});this.diz('Sem fôlego: volta a ser gente')}}
+  if(h.forma){h.fol=Math.max(0,h.fol-3*this.desconto()*dt);if(h.fol<=0){h.forma=0;h.cansa=.8;this.fxs.push({k:'vira',x:h.x,t:this.t});this.diz('Sem fôlego: volta a ser gente')}}
   V.heroi.call(this,h,o,dt);
   if(h.est==='cauda'&&h.t>.18&&h.uma('tras'))for(const m of this.alvosFr()){const D=(m.x-h.x)*h.lado;if(D<-8&&D>-100&&m.y>-60)this.bateFr(m,{dano:2,emp:-h.lado*260,sobe:190,chute:1})}},
  movePod(h,o,dt){const e=h.est,t=h.t+=dt,L=h.lado,viv=this.alvosFr(),D=m=>(m.x-h.x)*L,fx=q=>this.fxs.push({x:h.x,l:L,t:this.t,k:e,...q}),forte=(T,f=.8,p=.08)=>{this.tremor=T;this.mexe(f);this.parada=p};h.ant=o;h.cansa=Math.max(h.cansa,.1);let v=0;
@@ -104,7 +106,7 @@ Object.assign(P,{
    if(t>1.24&&h.uma('b')){this.som('quebra');this.som('batida');forte(16,1.1,.11);this.quadroT=this.t;for(const m of viv){const a=m.eleva;m.eleva=0;const y=m.y;this.bateFr(m,{dano:7,emp:0,sobe:60,abre:1,f:1.6});this.efeito('trinca',m.x,0,{d:2});this.poeira(m.x,14,1.6);if(a&&m.est==='voa'){m.y=y;m.vy=440}}}}
   if(t>PODER[e].d){h.some=0;h.y=0;h.vai('parado')}h.vx=v||h.vx*Math.exp(-dt*12);h.x=lim(h.x+h.vx*dt,BORDA[0]+8,BORDA[1]-8);h.anima(dt,this)},
  // ---------- a cobra inteira: anda, atropela e morde
- moveFera(h,o,dt,novo){const F=h.fera,t=h.t+=dt,an=h.ant||{},d=(o.D?1:0)-(o.A?1:0);h.ant=o;h.cansa=.3;h.fol=Math.max(0,h.fol-this.precoFr(9,2)*dt);F.ld=(F.ld??h.lado)+lim(h.lado-(F.ld??h.lado),-dt*10,dt*10);if(t<.7){h.vx=0;h.inv=Math.max(h.inv,.2);this.tremor=Math.max(this.tremor,t*5);if(h.uma('s0'))this.som('sobe',.6);if(t>.3&&h.uma('s1'))this.som('jato',.7);h.anima(dt,this);return}if(h.uma('b')){this.som('urro',.9);this.fxs.push({k:'vira',x:h.x,t:this.t,g:1});this.som('batida');this.som('quebra',.6);this.tremor=9;this.mexe(.3);for(const m of this.alvosFr())if(Math.abs(m.x-h.x)<110)this.bateFr(m,{dano:2,emp:(Math.sign(m.x-h.x)||1)*300,sobe:200,abre:1,tonto:1})}
+ moveFera(h,o,dt,novo){const F=h.fera,t=h.t+=dt,an=h.ant||{},d=(o.D?1:0)-(o.A?1:0);h.ant=o;h.cansa=.3;h.fol=Math.max(0,h.fol-8*this.desconto()*dt);F.ld=(F.ld??h.lado)+lim(h.lado-(F.ld??h.lado),-dt*10,dt*10);if(t<.7){h.vx=0;h.inv=Math.max(h.inv,.2);this.tremor=Math.max(this.tremor,t*5);if(h.uma('s0'))this.som('sobe',.6);if(t>.3&&h.uma('s1'))this.som('jato',.7);h.anima(dt,this);return}if(h.uma('b')){this.som('urro',.9);this.fxs.push({k:'vira',x:h.x,t:this.t,g:1});this.som('batida');this.som('quebra',.6);this.tremor=9;this.mexe(.3);for(const m of this.alvosFr())if(Math.abs(m.x-h.x)<110)this.bateFr(m,{dano:2,emp:(Math.sign(m.x-h.x)||1)*300,sobe:200,abre:1,tonto:1})}
   if((o.J&&!an.J||o.E&&!an.E)&&this.t-F.b>.42&&h.fol>=CUSTO.fruta){F.b=this.t;F.f=0;h.fol-=CUSTO.fruta;const m=this.proximo(190);if(m)h.lado=Math.sign(m.x-h.x)||h.lado;this.diz('Mordida');this.som('esquiva')}
   const b=this.t-F.b;if(d&&b>.34)h.lado=d;h.vx+=((b<.2?h.lado*430:d*225)-h.vx)*(1-Math.exp(-dt*(b<.2?26:9)));h.x=lim(h.x+h.vx*dt,BORDA[0]+8,BORDA[1]-8);
   if(b>.1&&b<.3)for(const m of this.alvosFr()){const D=(m.x-h.x)*h.lado;if(D>-30&&D<92&&!(F.f&&F.f.has(m))){(F.f||(F.f=new Set)).add(m);this.som('pesado');this.tremor=9;this.parada=.07;this.bateFr(m,{dano:4,emp:h.lado*320,sobe:230,abre:1,tonto:1,f:1.5});this.aprendeFr(1)}}
@@ -113,7 +115,7 @@ Object.assign(P,{
   F.n[0]=h.x;for(let i=1;i<F.n.length;i++){const a=F.n[i-1],q=F.n[i]-a;F.n[i]=a+(Math.abs(q)<1?-h.lado:Math.sign(q))*Math.min(13.5,Math.max(Math.abs(q)<11?Math.abs(q)+dt*150:0,Math.abs(q)))}
   for(let i=3;i<F.n.length;i++)if((F.n[i]-F.n[0])*h.lado>-13*Math.min(i,6))F.n[i]-=h.lado*dt*230;
   if(Math.floor(this.t*9)!==Math.floor((this.t-dt)*9)&&Math.abs(h.vx)>60)this.poeira(h.x-h.lado*60,4,.8);
-  if(t>1.1&&(h.fol<=0||t>9||novo)){h.fera=null;h.forma=0;h.grandeT=this.t;h.inv=.5;this.fxs.push({k:'vira',x:h.x,t:this.t,g:1});this.som('esquiva');this.diz('Volta a ser gente');h.vai('parado')}h.anima(dt,this)},
+  if(t>1.1&&(h.fol<=0||t>9||novo)){h.fera=null;h.forma=0;(this.rec??={}).fera=this.t+CD.c;h.inv=.5;this.fxs.push({k:'vira',x:h.x,t:this.t,g:1});this.som('esquiva');this.diz('Volta a ser gente');h.vai('parado')}h.anima(dt,this)},
  // ---------- o que continua depois do gesto: bomba, poça, eco
  passo(){V.passo.call(this);if(!this.fruta){if(this.fxs?.length)this.fxs=[];return}const h=this.h,t=this.t,viv=this.alvosFr();
   for(const a of this.fxs){if(a.k==='boom'&&t>=a.t&&!a.fez){a.fez=1;if(a.m&&a.m.vida>0){a.x=a.m.x;a.y=Math.min(-30,a.m.y-36)}if(a.dano){this.som('batida',.8);this.som('quebra',.4);this.tremor=Math.max(this.tremor,8);this.parada=Math.max(this.parada,.03);for(const m of viv){const eu=m===a.m;if(!eu&&(Math.abs(m.x-a.x)>a.R||a.dupla?.has(m)))continue;a.dupla?.add(m);this.bateFr(m,{dano:eu||a.dupla?a.dano:1,emp:(Math.sign(m.x-(eu?h.x:a.x))||1)*220,sobe:240,abre:1,tonto:1,f:1.4})}}}

@@ -1,6 +1,6 @@
 // Menu de pausa: três telas numa cabine de navio. Arte em arte/pausa/, feita por ferramentas/lote8-arte.py; regras em FICHA.md.
 // Jandira: atributos no papel, ela viva no meio com o que veste em volta, mochila no quadro. Habilidades: três caminhos. Golpes: a lista.
-const ligarPausa=jogo=>{const $=i=>document.getElementById(i),f=$('folha'),b=$('livro');let aba='jandira',sel=null,hsel=null,psel=null,fsel=null,roda=0;b.textContent='Pausa';f.classList.add('pausa');
+const ligarPausa=jogo=>{const $=i=>document.getElementById(i),f=$('folha'),b=$('livro');let aba='jandira',sel=null,hsel=null,psel=null,fsel=null,roda=0;b.textContent='';b.classList.add('pausa-ic');b.setAttribute('aria-label','Pausa e menu');f.classList.add('pausa');
  for(const n of['cabine','papel','quadro','placa','placa-on','vaga','vaga-on','corda','botao','habilidades','olho'])(new Image).src=`arte/pausa/${n}.webp${/^(vaga|hab|olho)/.test(n)?'?v=14':''}`;
  const fig=(c,q='')=>c<0?'<i class="fig luva"></i>':`<i class="fig ${q}" style="background-position:${c%4*100/3}% ${(c/4|0)*(q?50:25)}%"></i>`,hab=i=>fig(i,'h'),ICATR={olho:-1,labia:7,forca:3,jeito:11};
  const VESTE={punhos:{n:'Punhos',c:-1,d:'A arma dela, por enquanto. A espada vem com a história.'},luvas:{n:'Luvas de couro',c:-1,d:'Todo soco bate mais forte.'},espada:{n:'Espada',c:10,d:'Alcança mais longe. O botão Espada troca.'}},item=id=>ITENS[id]||VESTE[id];

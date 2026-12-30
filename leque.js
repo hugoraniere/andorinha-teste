@@ -1,14 +1,22 @@
-// Leque de poderes: três botões guardam nove poderes. Toque = usa o último escolhido. Segurar e deslizar = abre os três, com o tempo mais lento, e solta no que quiser.
-const ligarLeque=(jogo,poe,som)=>{const $=i=>document.getElementById(i),fig=k=>`<i class="ic" style="background-position:${ICONE[k]%5*25}% ${(ICONE[k]/5|0)*100}%"></i>`,img=u=>`<i class="ic" style="background:url(${u}) 50%/${/tec-/.test(u)?'104%':'86%'} no-repeat"></i>`;
- const B={M:{L:()=>(FRUTAS[jogo.fruta]?.p||[]).map(k=>({k,n:PODER[k].n,h:img(FRARTE.poder(k)),c:k==='virar'&&jogo.h.forma?0:jogo.custoFr(k),v:jogo.h.fol,x:PODER[k].g==='c'?Math.max(0,(jogo.h.grandeT||-9)+6-jogo.t):0})),usa:i=>{jogo.qualFr=i;poe({},'M')}},
-  T:{L:()=>Object.keys(TEC).filter(k=>jogo.sabeTec(k)).map(k=>({k,n:TEC[k].n,h:img(TECICO(k)),c:TEC[k].c,v:jogo.h.mare,x:0})),usa:(i,o)=>{jogo.qualT=Object.keys(TEC).indexOf(o.k);poe({},'T')}},
-  G:{L:()=>[['U','braco','Braço preto',CUSTO.cobreLiga,jogo.h.cob],['I','visao','Visão',CUSTO.prumo,jogo.prumo>0],['O','rei','Rei',CUSTO.calmaria,0]].filter(q=>jogo.tem.has(q[0])).map(([k,i,n,c,l])=>({k,n,h:fig(i),c:l?0:c,v:jogo.h.fol,x:0,l})),usa:(i,o)=>poe({},o.k)}};
- const uso={},base=document.createElement('div');base.id='leque';base.hidden=true;document.body.append(base);let ab=null;
- const fecha=()=>{if(!ab)return;$(ab.b).classList.remove('on');base.hidden=true;jogo.calmo=0;ab=null},atual=(b,L)=>L.find(o=>o.k===uso[b])||L[0];
- const abre=()=>{ab.v=1;jogo.calmo=.22;base.hidden=false;const r=$(ab.b).getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2,n=ab.L.length;base.innerHTML=ab.L.map((o,i)=>{const a=(n===1?-2.3:-3.25+i*(1.95/(n-1))),R=n>2?92:84,X=lim(cx+Math.cos(a)*R,40,innerWidth-40),Y=lim(cy+Math.sin(a)*R,36,innerHeight-44);o.X=X;o.Y=Y;return`<div class="pet${o.v<o.c||o.x>0?' sem':''}" style="left:${X}px;top:${Y}px;--dx:${cx-X}px;--dy:${cy-Y}px;animation-delay:${i*22}ms">${o.h}<b>${o.x>0?Math.ceil(o.x)+' s':o.l?'ligado':o.c}</b><span>${o.n}</span></div>`}).join('')};
- for(const b in B){const e=$(b);e.onpointerdown=v=>{v.preventDefault();if(ab)return;const L=B[b].L();if(!L.length)return;som();try{e.setPointerCapture(v.pointerId)}catch{}e.classList.add('on');ab={b,L,id:v.pointerId,x:v.clientX,y:v.clientY,t:performance.now(),i:-1};const eu=ab;setTimeout(()=>{if(ab===eu&&!ab.v)abre()},170)};
-  e.onpointermove=v=>{if(!ab||ab.id!==v.pointerId)return;const d=Math.hypot(v.clientX-ab.x,v.clientY-ab.y);if(!ab.v&&d>14)abre();if(!ab.v)return;let m=1e9,k=-1;if(d>26)ab.L.forEach((o,i)=>{const q=Math.hypot(o.X-v.clientX,o.Y-v.clientY);if(q<m){m=q;k=i}});if(k!==ab.i){ab.i=k;[...base.children].forEach((p,i)=>p.classList.toggle('sel',i===k))}};
-  e.onpointerup=v=>{if(!ab||ab.id!==v.pointerId)return;const q=ab;fecha();if(q.v&&q.i<0)return;const o=q.v?q.L[q.i]:atual(b,q.L);uso[b]=o.k;B[b].usa(q.L.indexOf(o),o)};e.onpointercancel=e.onlostpointercapture=v=>{if(ab?.id===v.pointerId)fecha()}}
- addEventListener('blur',fecha);
- // o botão mostra o poder que o toque vai usar
- return()=>{if(ab&&(jogo.lendo||jogo.paz))fecha();for(const b in B){const e=$(b),L=B[b].L(),o=atual(b,L);e.classList.toggle('falta',!o);if(!o)continue;const s=o.k+o.n;if(e.dataset.s!==s){e.dataset.s=s;e.innerHTML=o.h+`<span>${o.n}</span>`;e.setAttribute('aria-label',o.n+'. Segura para trocar')}const p=o.c?Math.min(100,o.v/o.c*100|0):100;if(e.p!==p){e.p=p;e.style.setProperty('--p',p+'%');e.classList.toggle('sem',p<100)}const l=!!L.some(q=>q.l);if(e.l!==l){e.l=l;e.classList.toggle('liga',l)}}}};
+// Duas bolinhas na faixa do chão: Fruta e Poderes (técnicas e Brio). Toque abre as habilidades para o lado, com o tempo mais lento; toca numa e fecha.
+const ligarLeque=(jogo,poe,som)=>{const $=i=>document.getElementById(i),fig=k=>`<i class="ic" style="background-position:${ICONE[k]%5*25}% ${(ICONE[k]/5|0)*100}%"></i>`,img=u=>`<i class="ic" style="background:url(${u}) 50%/${/tec-/.test(u)?'104%':'86%'} no-repeat"></i>`,rec=k=>Math.max(0,(jogo.rec?.[k]||0)-jogo.t);
+ // cada lista é uma fileira; a segunda fica acima da primeira
+ const B={M:()=>[(FRUTAS[jogo.fruta]?.p||[]).map((k,i)=>({k,n:PODER[k].n,h:img(FRARTE.poder(k)),c:k==='virar'&&jogo.h.forma?0:jogo.custoFr(k),v:jogo.h.fol,x:k==='virar'&&jogo.h.forma?0:rec(k),usa:()=>{jogo.qualFr=i;poe({},'M')}}))],
+  T:()=>[Object.keys(TEC).map((k,i)=>({k,i})).filter(q=>jogo.sabeTec(q.k)).map(({k,i})=>({k,n:TEC[k].n,h:img(TECICO(k)),c:TEC[k].c,v:jogo.h.mare,x:rec(k),usa:()=>{jogo.qualT=i;poe({},'T')}})),
+   [['U','braco','Braço preto',CUSTO.cobreLiga,jogo.h.cob],['I','visao','Visão',CUSTO.prumo,jogo.prumo>0],['O','rei','Rei',CUSTO.calmaria,0]].filter(q=>jogo.tem.has(q[0])).map(([k,i,n,c,l])=>({k,n,h:fig(i),c:l?0:c,v:jogo.h.fol,x:0,l,usa:()=>poe({},k)}))]};
+ const base=document.createElement('div');base.id='leque';base.hidden=true;document.body.append(base);let ab=null;
+ const fecha=()=>{if(!ab)return;$(ab).classList.remove('on');base.hidden=true;jogo.calmo=0;ab=null};
+ const abre=b=>{const L=B[b]().filter(f=>f.length);if(!L.length)return;ab=b;jogo.calmo=.22;base.hidden=false;$(b).classList.add('on');
+  const x0=Math.min(...['M','T'].map(i=>$(i).getBoundingClientRect()).filter(r=>r.width).map(r=>r.x));base.innerHTML='';
+  L.forEach((f,j)=>f.forEach((o,i)=>{const p=document.createElement('div');p.className='pet'+(o.v<o.c||o.x>0?' sem':'');p.dataset.k=o.k;p.dataset.n=base.children.length+1;const z=+document.body.style.getPropertyValue('--z')||1;p.style.left=(x0-(46+(f.length-1-i)*72)*z)/z+'px';p.style.top=(innerHeight-(44+j*76)*z)/z+'px';
+   p.innerHTML=`${o.h}<b>${o.l?'ligado':o.c}</b><span>${o.n}</span>${o.x>0?`<em>${Math.ceil(o.x)}</em>`:''}`;p.onpointerdown=e=>{e.preventDefault();som();fecha();o.usa()};base.append(p)}))};
+ for(const b in B)$(b).onpointerdown=e=>{e.preventDefault();som();const era=ab;fecha();if(era!==b)abre(b)};
+ // tocar em qualquer outra coisa fecha
+ addEventListener('keydown',e=>{if(e.repeat||jogo.lendo||jogo.paz)return;const k=e.key.toLowerCase(),b=k==='m'?'M':k==='t'?'T':0;
+  if(b){const era=ab;fecha();if(era!==b&&!$(b).classList.contains('falta')){som();abre(b)}}else if(ab&&+k)base.children[k-1]?.onpointerdown(e);else if(k==='escape')fecha()});
+ addEventListener('pointerdown',e=>{if(ab&&!e.target.closest('#leque,#M,#T'))fecha()},true);addEventListener('blur',fecha);
+ let vez=0;return()=>{if(ab&&(jogo.lendo||jogo.paz))fecha();if(vez++%12)return;
+  const F=jogo.fruta,f=$('M'),t=$('T'),P=B.T().flat();f.classList.toggle('falta',!F);t.classList.toggle('falta',!P.length);
+  if(F&&f.dataset.s!==F){f.dataset.s=F;f.innerHTML=img(FRARTE.ico(F))+'<span>Fruta</span>';f.setAttribute('aria-label','Habilidades da fruta')}
+  if(!t.dataset.s){t.dataset.s=1;t.innerHTML=fig('braco')+'<span>Poderes</span>';t.setAttribute('aria-label','Poderes dela')}
+  const l=P.some(o=>o.l);if(t.l!==l){t.l=l;t.classList.toggle('liga',!!l)}}};
