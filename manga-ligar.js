@@ -1,0 +1,24 @@
+const $=i=>document.getElementById(i),cv=$('c'),vx=cv.getContext('2d'),COMB=EST==='K',CAM=COMB&&Q.has('caminho'),filme=Q.has('filme'),jogo=new(CAM?Q.has('fase')?Fase:Caminho:COMB?Combate:Manga)('jogo');
+const caber=()=>{const k=filme?1:Math.min(devicePixelRatio||1,2,1100/innerHeight);cv.width=Math.round(innerWidth*k);cv.height=Math.round(innerHeight*k)};caber();onresize=caber;
+let botoes;const pinta=()=>{jogo.pintaManga(vx,cv.width,cv.height);if(COMB)return botoes?.();const v=Math.max(0,jogo.h.vida/jogo.h.max*100).toFixed(0)+'%',u=$('vida').firstChild;if(u.style.width!==v)u.style.width=v;const p='Leva '+Math.max(1,jogo.ondaN);if($('placar').textContent!==p)$('placar').textContent=p};
+const tec={},toq={},pend={},poe=(o,k)=>{o[k]=1;pend[k]=1};let ac,bufs={};
+const ligarSom=()=>{if(ac)return;ac=new AudioContext;for(const k of['passo','corte','pesado','bate','batida','esquiva','visao','ferro','quebra']){const d=SONS[k](),b=ac.createBuffer(1,d.length,TAXA);b.copyToChannel(d,0);bufs[k]=b}jogo.tocar=(n,v)=>{if(!bufs[n])return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=bufs[n];s.playbackRate.value=.94+Math.random()*.12;g.gain.value=VOL[n]*v*.6;s.connect(g).connect(ac.destination);s.start()}};
+const m=COMB?{ArrowLeft:'A',ArrowRight:'D',ArrowUp:'W',ArrowDown:'S',' ':'P',a:'A',d:'D',w:'W',s:'S',j:'J',k:'K',l:'L',e:'E',h:'E',q:'Q',u:'U',i:'I',o:'O',r:'R',m:'M',t:'T',Shift:'L',shift:'L'}:{ArrowLeft:'A',ArrowRight:'D',ArrowUp:'W',' ':'W',a:'A',d:'D',w:'W',j:'J',k:'K',l:'E',e:'E'};onkeydown=e=>{const k=m[e.key]||m[e.key.toLowerCase()];if(k&&!e.repeat){ligarSom();poe(tec,k)}if(k)e.preventDefault()};onkeyup=e=>{const k=m[e.key]||m[e.key.toLowerCase()];if(k)tec[k]=0};onblur=()=>{for(const o of[tec,toq])for(const k in o)o[k]=0};
+for(const k of'ADJEKWSLPQUIORM'){const b=$(k),solta=()=>{toq[k]=0;b.classList.remove('on')};b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}ligarSom();poe(toq,k);b.classList.add('on')};b.onpointerup=b.onpointercancel=b.onlostpointercapture=solta}
+if(COMB){document.body.classList.add('comb');botoes=ligarControles(jogo,toq,poe,ligarSom)}$('es').textContent=EST==='K'?'Em código':'Traço '+EST;$('es').onclick=()=>{const q=new URLSearchParams(location.search);q.set('estilo',{C:'K',K:'A',A:'C'}[EST]);location.search=q};
+window.custo=[];let u=performance.now(),s=0;const laço=a=>{s=Math.min(.1,s+(a-u)/1000*(jogo.calmo||1));u=a;const z=performance.now();jogo.teclas={};for(const f of[tec,toq,pend])for(const k in f)if(f[k])jogo.teclas[k]=1;if(s>=DT)for(const k in pend)delete pend[k];while(s>=DT){if(!jogo.lendo)jogo.passo();s-=DT}pinta();custo.push(performance.now()-z);if(custo.length>600)custo.shift();requestAnimationFrame(laço)};
+// ?filme: uma luta que se repete igual, jogada pelas mesmas regras do jogador
+const piloto=()=>{const j=jogo,h=j.h,t=j.t,o={},p=j.pl=j.pl||{n:0,seg:0,prox:0},solto=['parado','corre','freia'].includes(h.est);if(j.fimT)return o;
+ const v=j.gente.filter(m=>m.vida>0).sort((a,b)=>Math.abs(a.x-h.x)-Math.abs(b.x-h.x))[0];if(!v)return o;const d=Math.abs(v.x-h.x),de=v.x>h.x?'D':'A',am=j.gente.find(m=>m.est==='sabre'&&m.t>.3&&m.t<.5&&Math.abs(m.x-h.x)<84);
+ if(am&&solto&&!am.leva){o.K=1;p.livre=t+.42;return o}
+ if(p.seg>t){o.J=1;return o}
+ // primeiro golpe de cada leva é do adversário: assim se vê a esquiva e o troco
+ if(p.leva!==j.lv){p.leva=j.lv;p.livre=t+(j.lv===3?0:2.4)}
+ if(d>(t<p.livre||v.est==='caido'?92:63)){if(solto||h.est==='pousa')o[de]=1}
+ else if(t>=p.livre&&!['voa','caido'].includes(v.est)&&t>p.prox){p.prox=t+.12;p.n++;o.J=1;if(h.est==='s2'&&v.vida<=6&&v.carga&&!p.fez){p.fez=1;p.seg=t+.8}}return o};
+window.info={DUR:+(Q.get('dur')||15),FPS:60};
+const LEVAS=[[[390,1,12,.15,{carga:1}]],[[-1,2,6,.1,{}],[1,0,6,1.3,{leva:1}]],[[-1,1,9,.3,{}]]];
+const rodar=()=>{if(CAM)return rodaCaminho();if(Q.get('filme')==='combos')return filmeCombos();if(COMB)return filmeK();const j=jogo;j.semOndas=1;j.lv??=0;if(j.lv<LEVAS.length&&(!j.lv||(!j.vivos().length&&!j.gente.some(m=>m.vida>0)))){j.esp??=j.t+(j.lv?.55:0);if(j.t>=j.esp){for(const[x,q,vida,p,ex]of LEVAS[j.lv]){const m=j.marujo(x>1?x:lim(j.h.x+x*190,20,MUNDO-20),'sabre',q);m.vida=m.max=vida;m.pausa=p;Object.assign(m,ex)}j.lv++;j.esp=undefined}}
+ j.teclas=piloto();j.passo();if(j.lv>=LEVAS.length&&j.esp===undefined&&!j.vivos().length&&!j.gente.some(m=>m.vida>0)&&['parado','corre','freia'].includes(j.h.est)&&!j.fimT)j.fimT=j.t+.5;if(j.fimT&&j.t>j.fimT&&j.h.est!=='vence')j.h.vai('vence')};
+let feito=-1;window.quadro=i=>{while(feito<i){rodar();rodar();feito++;if(feito<i&&feito>i-9)pinta()}pinta();return cv.toDataURL('image/jpeg',.95).split(',')[1]};
+carrega().then(()=>{window.ok=1;if(jogo.inicio&&VIVO&&!Q.has('direto'))jogo.inicio();if(filme)document.querySelectorAll('.b,#topo,#troca,#forca,#joy,#livro').forEach(e=>e.style.display='none');else if(!Q.has('foto'))requestAnimationFrame(a=>{u=a;laço(a)})});

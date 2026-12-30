@@ -1,0 +1,18 @@
+// Cenas do vídeo: o roteiro só aperta botões; quem luta são as regras do jogo.
+const CENAS=(()=>{const em=(t,...a)=>a.some(q=>t>=q&&t<q+.05),bate=(j,a=.44)=>j.gente.some(m=>m.est==='sabre'&&m.t>=a&&m.t<a+.05&&Math.abs(m.x-j.h.x)<92),vem=(j,a=.1)=>j.gente.some(m=>m.est==='sabre'&&m.t>a&&m.t<.58&&Math.abs(m.x-j.h.x)<95);
+ const ate=(j,d=58)=>{const m=j.proximo(600),x=m?m.x-j.h.x:0;return{D:x>d,A:x<-d}};
+ return[
+ {d:3.6,x:150,gente:[],f:t=>({D:t<1.95,P:em(t,1.15),A:t>2.05&&t<3.5,K:em(t,2.95)})},
+ {d:6.3,x:270,gente:[[62,0,40,9]],f:(t,j)=>({J:em(t,.4,.57,1.42),E:em(t,.8,1.68,3.35,4.98),W:t>.74&&t<.9,P:em(t,1.08,4.62),S:t>3.3&&t<3.45||t>4.93&&t<5.08,...(t>1.1&&t<1.3?{D:1}:t>1.95&&t<3.3||t>3.9&&t<4.9?ate(j,t>4.58?12:58):{})})},
+ {d:4.7,x:300,gente:[[70,1,9,.1]],f:(t,j)=>({L:t<2.7&&t>.2||bate(j,.4)||j.h.est==='defesa'&&vem(j,.3),J:t>2.8&&['aparo','s1','s2'].includes(j.h.est)&&j.n%14<5})},
+ {d:5.6,x:300,mare:80,gente:[[72,2,16,1.5,1]],f:(t,j)=>({J:em(t,.25,.55)||t>3.35&&t<4.0&&j.n%16<6,U:em(t,1.0),L:t>1.3&&t<3.2&&!(j.gente[0]?.est==='dor'&&j.gente[0].t>.1),E:em(t,4.3),W:t>4.2&&t<4.4})},
+ {d:6,x:240,gente:[[70,0,30,9],[150,3,6,9],[-190,1,6,3.4]],f:(t,j)=>({Q:em(t,.1),J:em(t,.5,.74,1.06,1.5,3.45,4.6,4.85,5.1),W:t>1&&t<1.16,P:em(t,1.2,3.1),S:t>3.4&&t<3.55,...(t>1.22&&t<1.4?{D:1}:t>1.9&&t<3.4||t>4&&t<4.55?ate(j,t>3.05&&t<3.45?10:66):{})})},
+ {d:5.6,x:330,mare:90,espada:1,gente:[[78,1,5,.6],[-84,3,5,1.1]],f:(t,j)=>({I:em(t,.15),J:t>3.1&&j.n%18<6&&j.proximo(100)?1:0,D:t>3&&(j.proximo(400)?.x-j.h.x)>60,A:t>3&&(j.proximo(400)?.x-j.h.x)<-60})},
+ {d:4.9,x:340,mare:100,gente:[[70,1,4,9],[120,0,4,9],[-75,3,4,9],[-130,1,4,9],[175,2,14,9,1]],f:t=>({O:em(t,.4),J:em(t,3.0,3.24,3.5),D:t>2.25&&t<2.95,U:em(t,2.15)})}]})();
+const filmeK=()=>{const j=jogo;j.semOndas=1;j.ce??=-1;j.c0??=0;if(j.ce<0||j.t-j.c0>=CENAS[j.ce].d){if(j.ce<CENAS.length-1){j.ce++;const c=CENAS[j.ce],h=j.h;j.c0=j.t;j.gente=[];j.prumo=0;j.prumoN=0;j.calma=null;j.vis=null;j.combo=0;Object.assign(h,{x:c.x,y:0,vx:0,vy:0,lado:1,vida:h.max,fol:100,mare:c.mare??50,cob:0,arma:c.espada?'espada':'mao',mola:null,ks:null,kP:null});h.vai('parado');h.ant={};for(const[d,s,v,p,f]of c.gente){const m=j.marujo(c.x+d,'sabre',0);m.kv=s;m.vida=m.max=v;m.pausa=p;if(f){j.vira(m);m.vida=v;m.pausa=p}else{m.forte=0;m.esc=1}}}else if(j.h.est!=='vence')j.h.vai('vence')}
+ const c=CENAS[j.ce],o=c.f(j.t-j.c0,j),r={};for(const k in o)if(o[k])r[k]=1;j.teclas=j.t-j.c0<c.d?r:{};j.passo()};
+// ?filme=combos: cada combo uma vez, só apertando botões. '_' espera o brilho do corpo
+const filmeCombos=()=>{const j=jogo,h=j.h;j.semOndas=1;const LISTA=[['JJ_J'],['EEE',1],['JEJ',2,1],['E_E',3],['JJEE',1],['JJJ_JJ_J',0,2]];j.ce??=-1;if(j.ce<0||j.passa&&j.t>j.passa){j.passa=0;if(j.ce>=LISTA.length-1){if(h.est!=='vence')h.vai('vence');j.teclas={};return j.passo()}const c=LISTA[++j.ce];j.gente=[];j.vis=null;j.combo=0;Object.assign(h,{x:300,y:0,vx:0,vy:0,lado:1,fol:100,mola:null,ks:null,kP:null,seq:'',seqT:-9});h.vai('parado');h.ant={};const m=j.marujo(364,'sabre',c[1]||0);m.kv=c[1]||0;m.vida=m.max=c[2]===2?14:c[0].length*2;m.pausa=99;m.forte=0;m.esc=1;j.so=c[0].split('_J').length>2?'':c[0];if(c[2]===2){j.vira(m);m.pausa=99}j.pc=0;j.pt=j.t+.5}
+ const c=LISTA[j.ce],s=c[0],o={};if(j.pc<s.length&&j.t>=j.pt){if(s[j.pc]==='_'){if(h.brilha||j.t>j.pt+1){j.pc++;j.pt=j.t+.09}}else{if(j.t<j.pt+.05)o[s[j.pc]]=1;else{j.pc++;j.pt=j.t+.13}}}
+ // depois do gancho, sobe atrás e termina no ar
+ if(j.pc>=s.length){if(!j.fimC)j.fimC=j.t;const q=j.t-j.fimC;if(c[2]===1){if(q>.2&&q<.26)o.P=1;if(q>.42&&q<.47)o.J=1;if(q>.66&&q<.71)o.E=1}if(q>(c[2]?1.9:1.35)){j.passa=j.t;j.fimC=0;j.passa-=.001}}j.teclas=o;j.passo()};
